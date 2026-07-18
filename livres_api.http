@@ -1,0 +1,96 @@
+@baseUrl = http://localhost:8000/api
+@token = COLLE_TON_TOKEN_ICI_APRES_LOGIN
+
+### Register
+POST {{baseUrl}}/register
+Content-Type: application/json
+
+{
+  "name": "Queen",
+  "email": "queen@example.com",
+  "password": "password123"
+}
+
+### Login
+POST {{baseUrl}}/login
+Content-Type: application/json
+
+{
+  "email": "queen@example.com",
+  "password": "password123"
+}
+
+### Utilisateur connecté
+GET {{baseUrl}}/user
+Authorization: Bearer {{token}}
+
+### Logout
+POST {{baseUrl}}/logout
+Authorization: Bearer {{token}}
+
+### Liste des livres (sans auth -> 401 attendu)
+GET {{baseUrl}}/livres
+
+### Liste des livres (avec auth)
+GET {{baseUrl}}/livres
+Authorization: Bearer {{token}}
+
+### Liste avec recherche
+GET {{baseUrl}}/livres?search=harry
+Authorization: Bearer {{token}}
+
+### Liste avec filtre genre + disponible
+GET {{baseUrl}}/livres?genre=roman&disponible=true
+Authorization: Bearer {{token}}
+
+### Liste triée + paginée
+GET {{baseUrl}}/livres?sort_by=prix&order=asc&per_page=5
+Authorization: Bearer {{token}}
+
+### Page 2
+GET {{baseUrl}}/livres?page=2&per_page=3
+Authorization: Bearer {{token}}
+
+### Créer un livre
+POST {{baseUrl}}/livres
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "titre": "Le Petit Prince",
+  "auteur": "Antoine de Saint-Exupéry",
+  "genre": "roman",
+  "prix": 12.99,
+  "stock": 15,
+  "disponible": true
+}
+
+### Créer un livre - validation en erreur (422 attendu)
+POST {{baseUrl}}/livres
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+}
+
+### Afficher un livre
+GET {{baseUrl}}/livres/1
+Authorization: Bearer {{token}}
+
+### Afficher un livre inexistant (404 attendu)
+GET {{baseUrl}}/livres/9999
+Authorization: Bearer {{token}}
+
+### Modifier un livre
+PUT {{baseUrl}}/livres/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "prix": 15.50,
+  "stock": 8
+}
+
+### Supprimer un livre
+DELETE {{baseUrl}}/livres/1
+Authorization: Bearer {{token}}
