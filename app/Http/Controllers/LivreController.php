@@ -27,7 +27,9 @@ class LivreController extends Controller
     {
         $livre = Livre::create($request->validated());
 
-        return response()->json(new LivreResource($livre), 201);
+        return (new LivreResource($livre))
+            ->response()
+            ->setStatusCode(201);
     }
 
     public function show(string $id)
