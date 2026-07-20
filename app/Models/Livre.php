@@ -13,6 +13,7 @@ class Livre extends Model
         'titre',
         'auteur',
         'genre',
+        'image',
         'prix',
         'stock',
         'disponible',

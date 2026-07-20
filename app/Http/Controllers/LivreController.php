@@ -7,6 +7,7 @@ use App\Http\Requests\UpdateLivreRequest;
 use App\Http\Resources\LivreResource;
 use App\Models\Livre;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class LivreController extends Controller
 {
@@ -25,7 +26,13 @@ class LivreController extends Controller
 
     public function store(StoreLivreRequest $request)
     {
-        $livre = Livre::create($request->validated());
+        $data = $request->validated();
+
+        if ($request->hasFile('image')) {
+            $data['image'] = $request->file('image')->store('livres', 'public');
+        }
+
+        $livre = Livre::create($data);
 
         return (new LivreResource($livre))
             ->response()
@@ -51,7 +58,16 @@ class LivreController extends Controller
             return response()->json(['message' => 'Livre non trouvé'], 404);
         }
 
-        $livre->update($request->validated());
+        $data = $request->validated();
+
+        if ($request->hasFile('image')) {
+            if ($livre->image && ! str_starts_with($livre->image, 'http')) {
+                Storage::disk('public')->delete($livre->image);
+            }
+            $data['image'] = $request->file('image')->store('livres', 'public');
+        }
+
+        $livre->update($data);
 
         return new LivreResource($livre);
     }
@@ -62,6 +78,10 @@ class LivreController extends Controller
 
         if (! $livre) {
             return response()->json(['message' => 'Livre non trouvé'], 404);
+        }
+
+        if ($livre->image && ! str_starts_with($livre->image, 'http')) {
+            Storage::disk('public')->delete($livre->image);
         }
 
         $livre->delete();
